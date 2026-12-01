@@ -140,7 +140,46 @@ body.running #run{display:grid}
 .controls svg{width:18px;height:18px}
 .done-msg{font-size:clamp(40px,7vw,90px);font-weight:800;color:var(--ok)}
 .keys{grid-column:1/-1;text-align:center;font-size:12px;color:var(--faint)}
-:fullscreen .wrap{max-width:none;min-height:100vh}
+
+/* ===== Responsiv: Fenstergröße ===== */
+html,body{height:100%}
+.wrap{min-height:100dvh}
+/* Einrichten: Start-Leiste immer sichtbar */
+.startbar{position:sticky;bottom:0;z-index:20;margin:0 -20px -40px;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;justify-content:center}
+.startbar .startbtn{width:min(100%,520px)}
+#setup svg.pie{width:100%;max-width:560px;max-height:calc(100dvh - 300px);min-height:220px}
+body.running .startbar{display:none}
+/* Laufansicht: alles passt ins Fenster */
+body.running .wrap{height:100dvh;min-height:0;max-width:none;padding:clamp(6px,1.5vh,16px) clamp(8px,2vw,24px);gap:clamp(6px,1.5vh,14px);overflow:hidden}
+body.running .top{padding:clamp(4px,1vh,10px) 16px clamp(8px,1.4vh,14px);flex:none}
+body.running .top h1,body.running .top input.title{font-size:clamp(15px,2.6vh,22px)}
+body.running .slogo{height:clamp(22px,4vh,38px)}
+#run{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;gap:clamp(6px,1.5vh,14px) clamp(12px,3vw,36px);align-items:stretch}
+#run .piebox{min-height:0;min-width:0;padding:0;height:100%}
+#run svg.pie{width:100%;height:100%;max-width:none}
+#run .info{min-height:0;overflow:hidden;justify-content:center;gap:clamp(4px,1.4vh,14px)}
+.curname{font-size:clamp(18px,min(4vw,6vh),52px)}
+.clock{font-size:clamp(40px,min(13vw,19vh),190px)}
+.next{font-size:clamp(13px,2.2vh,17px)}
+.rl{font-size:clamp(12px,1.9vh,15px);padding:clamp(3px,.8vh,8px) 12px}
+.rlist{gap:clamp(2px,.6vh,5px);margin-top:0;min-height:0;overflow:hidden}
+.controls{position:static;grid-column:1/-1;gap:clamp(4px,1vw,8px)}
+.controls button{height:clamp(36px,6vh,50px);min-width:clamp(40px,5vw,56px);padding:0 clamp(8px,1.4vw,16px);font-size:clamp(12px,1.8vh,15px)}
+.controls button.primary{min-width:clamp(48px,9vw,120px)}
+.keys{grid-column:1/-1}
+@media (max-height:700px){.rlist{display:none}}
+@media (max-height:520px){.keys,.next{display:none} body.running .top{display:none}}
+@media (max-width:640px){.controls .t{display:none} .keys{display:none}}
+/* Hochformat / schmales Fenster: Kreis oben, Zeit darunter */
+@media (max-aspect-ratio:1/1),(max-width:760px){
+  #run{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto auto}
+  #run .info{align-items:center;text-align:center;overflow:visible}
+  .curname{font-size:clamp(18px,min(6vw,4.5vh),44px);justify-content:center}
+  .clock{font-size:clamp(40px,min(20vw,11vh),160px)}
+  .rlist{display:none}
+  .waitbox{width:100%}
+}
+:fullscreen .wrap{max-width:none}
 </style>
 </head>
 <body>
@@ -190,11 +229,12 @@ body.running #run{display:grid}
           <div class="seg small" role="group"><button id="autoOn" aria-pressed="true">automatisch weiter</button><button id="autoOff" aria-pressed="false">auf Klick warten</button></div></div>
         <div class="row"><span>Signalton</span>
           <div class="sndrow"><select id="sndSel" aria-label="Signalton auswählen"></select><button id="sndTest" title="Ton anhören">▶ anhören</button></div></div>
-        <button class="primary startbtn" id="start">▶ Starten</button>
         <div class="io"><button id="exp">Vorlagen exportieren</button><button id="imp">Vorlagen importieren</button><input type="file" id="impFile" accept=".json,application/json" hidden></div>
       </div>
     </div>
   </div>
+
+  <div class="startbar"><button class="primary startbtn" id="start">▶ Starten</button></div>
 
   <div class="pop" id="pop" role="dialog" aria-label="Farbe wählen"><h3>Farbe wählen</h3><div class="sw" id="sw"></div><label class="own"><input type="color" id="ownColor">Eigene Farbe …</label></div>
 
@@ -210,12 +250,12 @@ body.running #run{display:grid}
     </div>
     <div class="controls">
       <button class="primary" id="cPause" title="Pause/Weiter (Leertaste)"></button>
-      <button id="cSkip" title="Nächste Phase (→)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 5l9 7-9 7z"/><path d="M18 5v14"/></svg>Weiter</button>
+      <button id="cSkip" title="Nächste Phase (→)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 5l9 7-9 7z"/><path d="M18 5v14"/></svg><span class="t">Weiter</span></button>
       <button id="cPlus" title="1 Minute hinzufügen (+)">+1 min</button>
       <button id="cMinus" title="1 Minute abziehen (−)">−1 min</button>
       <button id="cRestart" title="Phase neu starten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></svg></button>
       <button id="cFull" title="Vollbild (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-      <button id="cEdit" title="Beenden und bearbeiten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Bearbeiten</button>
+      <button id="cEdit" title="Beenden und bearbeiten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span class="t">Bearbeiten</span></button>
     </div>
     <div class="keys">Tasten: Leertaste = Pause · → = nächste Phase · + / − = Minute · F = Vollbild</div>
   </div>
@@ -443,7 +483,7 @@ function drawRun(){const P=R_.P,p=P[R_.idx];const el=phaseElapsed();
     $('rName').style.setProperty('--c',p.color);$('rName').innerHTML=R_.finished?'':`<i></i>${esc(p.name)}`;
     const nx=P[R_.idx+1];$('rNext').innerHTML=R_.finished?'':nx?`Danach: <b>${esc(nx.name)}</b> · ${fmtShort(nx.sec)}`:'Letzte Phase';
     $('rList').innerHTML=R_.single?'':P.map((x,k)=>`<div class="rl ${k<R_.idx||R_.finished?'done':k===R_.idx?'cur':''}" style="--c:${x.color}"><i></i><b>${esc(x.name)}</b><span class="num">${fmtShort(x.sec)}</span></div>`).join('');
-    $('cPause').innerHTML=R_.paused?'▶ Weiter':'❚❚ Pause';
+    $('cPause').innerHTML=R_.paused?'▶ <span class="t">Weiter</span>':'❚❚ <span class="t">Pause</span>';
     $('cSkip').style.display=R_.single?'none':'';
   }
   document.title=R_.finished?'Fertig – Stundentimer':`${fmt(Math.max(0,Math.ceil(rem)))} · ${p.name}`;}
