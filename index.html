@@ -35,7 +35,8 @@ button.icon{width:32px;height:32px;padding:0;display:inline-flex;align-items:cen
 .top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--lo-o) 0 25%,var(--lo-r) 25% 50%,var(--lo-g) 50% 75%,var(--lo-b) 75% 100%)}
 .slogo{height:38px;width:auto;display:block}
 .top h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em}
-.top input.title{border:1px solid transparent;background:transparent;border-radius:8px;padding:3px 8px;font-size:15px;color:var(--muted);min-width:200px;flex:1}
+.top input.title{border:1px solid transparent;background:transparent;border-radius:8px;padding:2px 8px;font-size:22px;font-weight:700;letter-spacing:-.01em;color:var(--fg);min-width:200px;flex:1}
+.top input.title::placeholder{color:var(--faint);font-weight:500}
 .top input.title:hover,.top input.title:focus{border-color:var(--line);background:var(--panel2)}
 .top .sp{flex:1}
 /* Layout */
@@ -147,7 +148,7 @@ body.running #run{display:grid}
   <header class="top">
     <img class="slogo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIoAAACLCAYAAAC+2wHBAAADxklEQVR42u3dvW8TSQCG8Xd2dh07OSdWiAkogYCACCROEFFBE4pcrr+OSPwPgBCCu4YGShpqRIOUCiqQgJ5DiA+BlCII8XFBx0GKAyckdnY9OxQopEEIicTxiOfXuRvvPprx2vKM8d4LrTd194V/+mBGJjJtO0ZrjZz73EfMLVsfzbSptJG19Ri37a1q6sm0SqaiiFu2Xkxbj87lTjP/vP7ymhkFX192IqusJpVMRTayhIJvx7KMpQffhVBAKCAUEAoIBYQCQgEIBYSCVbRqX+H7Zv2gm7n+t6/PBvHGTfcO2cHfjDGWCloZipqLh7NnV+Q/TAfxxu3guOzAWLv/iMvSA0IBoYBQAEIBoYBQQCggFBAKCAUgFBAKCAWEAkIBoYBQAEIBoYBQQCggFBAKCAUglDblf9K/lLaIKW9X1DP8Yxfa54o27F/X99HT94sGd1VljCGUtWAHxpT8emx1ru46/kF9aM9mM7R7EzPK2k0pRiYKfx/lKDIK6R/yQV/xpmscWEz/PxHKeDsLvRdiW3z4efWb/0N+4XdCaYF/Pzx6cOf5Rbm8GcB24bFGh09NDFRGjCT5xs2reeNGMM8TQYeSubpq9Tfy3gUQSkHOLa18nvbzUj4bzPLD4zHHsBAKCAWEAkIBoYBQAEIBoeCnDoWT3xX4V/jJK9u7T3mhZw37yxWVh7hrQYfSUZ5MRs68Wvs5MLnLbQs4FGOMFJe4iXxGAaEAhAJCAaGAUEAoIBQQCkAoIBQQCggFhAJCAaEAhAJCAaGAUEAoIBQQCkAoIBQQCggFhCIOMhHHsLTfNileldKW+eH+8XII47UmVqnQO7/82sS7pI6xYDYnNj7gjWlCHPvy+TyhjT3oUNDCpef1x+zm+yUXzHEgm7vi89Vi/Jck5Y2Fcffu5a1gLnb/1glT7J6UpLm0eWQhS8eDmVHO3p/1117Wgin79EifjuysGEnKXjz2c5eOyy/V23+Zj6zKR8+rY++okaQ7b976e2/fKQrlqLiPmVMtzYMJJXUrS6V3mfLFmpQ2Ani+tFK2cgxLmjulec7jMcT3KCAUgFBAKCAUEAoIBYQCQgEIBYQCQgGhgFBAKCAUgFBAKCAUEAoIBYQCQgEIBYQCQgGhgFBAKCAUgFBAKCAUEAoIBYQCQgEIBYSCloTCTvj4HnE5saoWrWwgW213xiuToLGJbLlP3mVtP25jEynp+PK6EFl1JbEihXHdzWw9OzeX5hOhlF0tRn92F+JJSfJp44B7/9/lYKbvno0no2LXbUlazLLRunOHQhn7J09R4/8J8tXOAAAAAElFTkSuQmCC" alt="Logo Louis-Lepoix-Schule">
     <h1>Stundentimer</h1>
-    <input class="title" id="title" aria-label="Titel des Ablaufs" placeholder="Titel, z. B. 2BKSE1 – Gruppenarbeit">
+    <input class="title" id="title" aria-label="Titel des Ablaufs" placeholder="Thema der Stunde eingeben …">
     <button class="primary" id="install" hidden>⤓ Als App installieren</button>
   </header>
 
