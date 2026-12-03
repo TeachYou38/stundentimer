@@ -54,6 +54,8 @@ button.icon{width:32px;height:32px;padding:0;display:inline-flex;align-items:cen
 svg.pie{--gap:var(--bg);width:min(100%,560px);height:auto;touch-action:none;user-select:none}
 .pie .lbl{font-weight:650;font-size:15px;fill:#fff;paint-order:stroke;stroke:rgb(0 0 0/.18);stroke-width:2px;pointer-events:none}
 .pie .lbl2{font-size:13px;font-weight:500;fill:#fff;opacity:.95;pointer-events:none}
+.pie .lbl.rg{font-size:13px}.pie .lbl2.rg{font-size:11px}
+.next{display:none!important}
 .pie .dn{fill:var(--faint);stroke:none}
 .pie .handle{fill:#fff;stroke:var(--muted);stroke-width:2.5;cursor:grab}
 .pie .handle:hover{stroke:var(--accent);r:11}
@@ -178,6 +180,13 @@ body.running .slogo{height:clamp(22px,4vh,38px)}
   .clock{font-size:clamp(40px,min(20vw,11vh),160px)}
   .rlist{display:none}
   .waitbox{width:100%}
+  /* Ring mit der Zeit in der Mitte */
+  #run{grid-template-rows:minmax(0,1fr) auto auto}
+  #run .piebox{grid-area:1/1}
+  #run .info{grid-area:1/1;align-self:center;justify-self:center;max-width:calc(var(--pd,300px)*.56);pointer-events:none;gap:calc(var(--pd,300px)*.012)}
+  #run .info .waitbox{pointer-events:auto;flex-direction:column;gap:6px;padding:8px 10px;font-size:calc(var(--pd,300px)*.028)}
+  body.ring .curname{font-size:clamp(14px,calc(var(--pd,300px)*.055),40px);gap:8px}
+  body.ring .clock{font-size:clamp(36px,calc(var(--pd,300px)*.19),180px)}
 }
 :fullscreen .wrap{max-width:none}
 </style>
@@ -292,7 +301,8 @@ const parse=v=>{v=String(v).trim().replace(',','.');if(!v)return null;
   const n=parseFloat(v);return isNaN(n)?null:Math.round(n*60)};
 
 /* SVG-Torte */
-const CX=200,CY=200,R=186,RI=26;
+const CX=200,CY=200,R=186;let RI=26;
+const RING=matchMedia('(max-aspect-ratio:1/1),(max-width:760px)');
 const pt=(a,r)=>{const t=(a-90)*Math.PI/180;return [CX+r*Math.cos(t),CY+r*Math.sin(t)]};
 function sector(a0,a1,r0=RI,r1=R){
   if(a1-a0>=359.999){return `M${CX},${CY-r1}A${r1},${r1} 0 1 1 ${CX},${CY+r1}A${r1},${r1} 0 1 1 ${CX},${CY-r1}Z M${CX},${CY-r0}A${r0},${r0} 0 1 0 ${CX},${CY+r0}A${r0},${r0} 0 1 0 ${CX},${CY-r0}Z`;}
@@ -300,7 +310,7 @@ function sector(a0,a1,r0=RI,r1=R){
   return `M${x0},${y0}A${r1},${r1} 0 ${L} 1 ${x1},${y1}L${x2},${y2}A${r0},${r0} 0 ${L} 0 ${x3},${y3}Z`;}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-function drawPie(svg,phases,opt={}){
+function drawPie(svg,phases,opt={}){RI=opt.ring?124:26;
   const total=phases.reduce((a,p)=>a+p.sec,0)||1;let acc=0,out='';
   out+=`<circle cx="${CX}" cy="${CY}" r="${R+8}" fill="none" stroke="var(--line)" stroke-width="1.5"/>`;
   const el=opt.elapsed??-1;
@@ -314,8 +324,8 @@ function drawPie(svg,phases,opt={}){
       out+=`<path d="${sector(a0,a1)}" fill="none" stroke="var(--gap)" stroke-width="5" stroke-linejoin="round"/>`;
     }
     const span=a1-a0;
-    if(span>=22&&!opt.noLabels){const rr=span>300?R*.55:R*.62;const [lx,ly]=span>=359.9?[CX,CY+R*.5]:pt((a0+a1)/2,rr);
-      const dn=el>=0&&el>=acc+p.sec;out+=`<text class="lbl${dn?' dn':''}" x="${lx}" y="${ly-2}" text-anchor="middle">${esc(p.name.length>18?p.name.slice(0,17)+'…':p.name)}</text><text class="lbl2${dn?' dn':''}" x="${lx}" y="${ly+16}" text-anchor="middle">${fmtShort(p.sec)}</text>`;}
+    if(span>=22&&!opt.noLabels){const rr=opt.ring?(R+RI)/2+3:span>300?R*.55:R*.62;const [lx,ly]=span>=359.9?[CX,opt.ring?CY+rr:CY+R*.5]:pt((a0+a1)/2,rr);
+      const dn=el>=0&&el>=acc+p.sec;const rg=opt.ring?' rg':'',ml=opt.ring?12:18;out+=`<text class="lbl${dn?' dn':''}${rg}" x="${lx}" y="${ly-(opt.ring?1:2)}" text-anchor="middle">${esc(p.name.length>ml?p.name.slice(0,ml-1)+'…':p.name)}</text><text class="lbl2${dn?' dn':''}${rg}" x="${lx}" y="${ly+(opt.ring?13:16)}" text-anchor="middle">${fmtShort(p.sec)}</text>`;}
     acc+=p.sec;});
   if(el>=0){const a=Math.min(el,total)/total*360;const [x1,y1]=pt(a,RI);const [x2,y2]=pt(a,R+8);
     out+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--fg)" stroke-width="3" stroke-linecap="round"/>`;}
@@ -471,7 +481,8 @@ let lastSig='';
 function drawRun(){const P=R_.P,p=P[R_.idx];const el=phaseElapsed();
   const total=P.reduce((a,x)=>a+x.sec,0);let before=0;for(let k=0;k<R_.idx;k++)before+=P[k].sec;
   const gEl=R_.finished?total:before+Math.min(el,p.sec);
-  drawPie($('pieRun'),P,{elapsed:gEl,noLabels:false});
+  const ring=RING.matches,pb=$('pieRun').parentNode;if(ring)$('run').style.setProperty('--pd',Math.min(pb.clientWidth,pb.clientHeight)+'px');document.body.classList.toggle('ring',ring);
+  drawPie($('pieRun'),P,{elapsed:gEl,noLabels:false,ring});
   const rem=p.sec-el;
   const clock=$('rClock');
   if(R_.finished){clock.innerHTML='<span class="done-msg">Fertig</span>';clock.className='clock';}
