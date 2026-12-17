@@ -39,6 +39,12 @@ button.icon{width:32px;height:32px;padding:0;display:inline-flex;align-items:cen
 .top .title::placeholder{color:var(--faint);font-weight:500}
 .top .title:hover,.top .title:focus{border-color:var(--line);background:var(--panel2)}
 .top .sp{flex:1}
+.now{margin-left:auto;display:flex;align-items:baseline;gap:10px;white-space:nowrap;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}
+.now span{color:var(--muted);font-weight:500}
+.now b{font-weight:700}
+@media (max-width:760px){.top .now{order:1;flex-direction:column;align-items:flex-end;gap:0;font-size:17px} .top .now span{font-size:12px} .top{column-gap:10px} .top .title{order:2;flex:1 1 100%} #install{order:3}}
+@media (max-width:950px){.top:has(#install:not([hidden])) .now{order:1} .top:has(#install:not([hidden])) .title{order:2;flex:1 1 60%} #install{order:3}}
+@media (max-width:420px){.top{padding-left:14px;padding-right:14px;column-gap:8px} .top h1{font-size:19px} .top .slogo{height:32px}}
 /* Layout */
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:20px;align-items:start}
 @media (max-width:950px){.layout{grid-template-columns:minmax(0,1fr)}}
@@ -119,6 +125,10 @@ body.running #run{display:grid}
 .info{display:flex;flex-direction:column;gap:14px;min-width:0}
 .curname{font-size:clamp(28px,4vw,52px);font-weight:750;letter-spacing:-.015em;line-height:1.1;display:flex;align-items:center;gap:14px;overflow-wrap:anywhere}
 .curname i{flex:none;width:.6em;height:.6em;border-radius:50%;background:var(--c)}
+.curname{pointer-events:auto}
+.curname .nm{cursor:text;border-radius:8px;padding:0 6px;margin:0 -6px}
+.curname .nm:hover{background:var(--panel2)}
+.curname input{font:inherit;letter-spacing:inherit;color:inherit;min-width:0;flex:1;width:100%;border:1px solid var(--accent);border-radius:8px;background:var(--panel);padding:0 6px;text-align:inherit}
 .clock{font-size:clamp(80px,13vw,190px);font-weight:800;letter-spacing:-.03em;line-height:.95;font-variant-numeric:tabular-nums}
 .clock.soon{color:var(--warn)}
 .clock.over{color:var(--bad)}
@@ -154,7 +164,7 @@ body.running .startbar{display:none}
 /* Laufansicht: alles passt ins Fenster */
 body.running .wrap{height:100dvh;min-height:0;max-width:none;padding:clamp(6px,1.5vh,16px) clamp(8px,2vw,24px);gap:clamp(6px,1.5vh,14px);overflow:hidden}
 body.running .top{padding:clamp(4px,1vh,10px) 16px clamp(8px,1.4vh,14px);flex:none}
-body.running .top h1,body.running .top .title{font-size:clamp(15px,2.6vh,22px)}
+body.running .top h1,body.running .top .title,body.running .top .now{font-size:clamp(15px,2.6vh,22px)}
 body.running .slogo{height:clamp(22px,4vh,38px)}
 #run{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;gap:clamp(6px,1.5vh,14px) clamp(12px,3vw,36px);align-items:stretch}
 #run .piebox{min-height:0;min-width:0;padding:0;height:100%}
@@ -170,7 +180,10 @@ body.running .slogo{height:clamp(22px,4vh,38px)}
 .controls button.primary{min-width:clamp(48px,9vw,120px)}
 .keys{grid-column:1/-1}
 @media (max-height:700px){.rlist{display:none}}
-@media (max-height:520px){.keys,.next{display:none} body.running .top{display:none}}
+@media (max-height:520px){.keys,.next{display:none}
+  /* Niedriges Fenster: vom Kopf bleiben nur Datum und Uhrzeit in der Ecke */
+  body.running .top{position:absolute;top:6px;right:10px;z-index:5;padding:0;border:0;border-radius:0;background:none;pointer-events:none}
+  body.running .top::after,body.running .top>:not(.now){display:none}}
 @media (max-width:640px){.controls .t{display:none} .keys{display:none}}
 /* Hochformat / schmales Fenster: Kreis oben, Zeit darunter */
 @media (max-aspect-ratio:1/1),(max-width:760px){
@@ -188,6 +201,18 @@ body.running .slogo{height:clamp(22px,4vh,38px)}
   body.ring .curname{font-size:clamp(14px,calc(var(--pd,300px)*.055),40px);gap:8px}
   body.ring .clock{font-size:clamp(36px,calc(var(--pd,300px)*.19),180px)}
 }
+/* Uhr-Modus */
+#clockRun{display:none}
+body.running.clockmode #run{display:none}
+body.running.clockmode #clockRun{display:flex}
+body.clockmode .top .now{display:none}
+#clockRun{flex:1;min-height:0;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(6px,2vh,20px)}
+.ckT{font-size:clamp(60px,min(26vw,42vh),460px);font-weight:800;letter-spacing:-.03em;line-height:.95;font-variant-numeric:tabular-nums}
+.ckD{font-size:clamp(16px,min(3.4vw,4.6vh),44px);color:var(--muted);font-weight:500}
+#clockRun .controls{margin-top:clamp(6px,2vh,24px)}
+.clockprev{display:none;flex-direction:column;align-items:center;gap:8px;padding:40px 10px;text-align:center}
+.pvT{font-size:clamp(56px,10vw,120px);font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.pvD{font-size:15px;color:var(--muted)}
 :fullscreen .wrap{max-width:none}
 </style>
 </head>
@@ -198,12 +223,14 @@ body.running .slogo{height:clamp(22px,4vh,38px)}
     <h1>Stundentimer</h1>
     <textarea class="title" id="title" rows="1" aria-label="Titel des Ablaufs" placeholder="Thema der Stunde eingeben …"></textarea>
     <button class="primary" id="install" hidden>⤓ Als App installieren</button>
+    <div class="now" id="now"><span id="nowD"></span><b id="nowT"></b></div>
   </header>
 
   <!-- EINRICHTEN -->
   <div id="setup" class="layout">
     <div class="panel">
-      <div class="piebox"><svg class="pie" id="pieEdit" viewBox="0 0 400 400" aria-label="Zeitverteilung"></svg></div>
+      <div class="piebox" id="pieBox"><svg class="pie" id="pieEdit" viewBox="0 0 400 400" aria-label="Zeitverteilung"></svg></div>
+      <div class="clockprev" id="clockPrev"><div class="pvT" id="pvT"></div><div class="pvD" id="pvD"></div></div>
       <div class="hint" style="text-align:center" id="dragHint">Weiße Punkte ziehen, um Zeiten zwischen benachbarten Phasen zu verschieben (15-Sekunden-Schritte).</div>
     </div>
 
@@ -212,6 +239,7 @@ body.running .slogo{height:clamp(22px,4vh,38px)}
         <div class="seg" role="group" aria-label="Modus">
           <button id="mSingle" aria-pressed="false">Ein Timer</button>
           <button id="mPlan" aria-pressed="true">Stundenablauf</button>
+          <button id="mClock" aria-pressed="false">Uhr</button>
         </div>
 
         <div id="planBox" style="display:flex;flex-direction:column;gap:12px">
@@ -246,6 +274,16 @@ body.running .slogo{height:clamp(22px,4vh,38px)}
   <div class="startbar"><button class="primary startbtn" id="start">▶ Starten</button></div>
 
   <div class="pop" id="pop" role="dialog" aria-label="Farbe wählen"><h3>Farbe wählen</h3><div class="sw" id="sw"></div><label class="own"><input type="color" id="ownColor">Eigene Farbe …</label></div>
+
+  <!-- UHR -->
+  <div id="clockRun">
+    <div class="ckT" id="ckT"></div>
+    <div class="ckD" id="ckD"></div>
+    <div class="controls">
+      <button id="ckFull" title="Vollbild (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="t">Vollbild</span></button>
+      <button id="ckEdit" title="Zurück zur Bearbeitung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span class="t">Bearbeiten</span></button>
+    </div>
+  </div>
 
   <!-- LAUFANSICHT -->
   <div id="run">
@@ -331,7 +369,7 @@ function drawPie(svg,phases,opt={}){RI=opt.ring?124:26;
     }
     const span=a1-a0;
     if(span>=22&&!opt.noLabels){const rr=opt.ring?(R+RI)/2+3:span>300?R*.55:R*.62;const [lx,ly]=span>=359.9?[CX,opt.ring?CY+rr:CY+R*.5]:pt((a0+a1)/2,rr);
-      const dn=el>=0&&el>=acc+p.sec;const rg=opt.ring?' rg':'',ml=opt.ring?12:18;const ls=wrapLbl(p.name,ml,3),lh=opt.ring?14:17,y0=ly-(opt.ring?1:2)-(ls.length-1)*lh/2;out+=`<text class="lbl${dn?' dn':''}${rg}" text-anchor="middle">${ls.map((t,k)=>`<tspan x="${lx}" y="${y0+k*lh}">${esc(t)}</tspan>`).join('')}</text><text class="lbl2${dn?' dn':''}${rg}" x="${lx}" y="${y0+(ls.length-1)*lh+(opt.ring?14:18)}" text-anchor="middle">${fmtShort(p.sec)}</text>`;}
+      const dn=el>=0&&el>=acc+p.sec;const rg=opt.ring?' rg':'',cw=span>=180?999:2*rr*Math.sin(span*Math.PI/360)*.85,ml=Math.max(6,Math.min(opt.ring?14:18,Math.floor(cw/(opt.ring?7.2:8.6))));const ls=wrapLbl(p.name,ml,opt.ring?2:3),lh=opt.ring?14:17,y0=ly-(opt.ring?1:2)-(ls.length-1)*lh/2;out+=`<text class="lbl${dn?' dn':''}${rg}" text-anchor="middle">${ls.map((t,k)=>`<tspan x="${lx}" y="${y0+k*lh}">${esc(t)}</tspan>`).join('')}</text><text class="lbl2${dn?' dn':''}${rg}" x="${lx}" y="${y0+(ls.length-1)*lh+(opt.ring?14:18)}" text-anchor="middle">${fmtShort(p.sec)}</text>`;}
     acc+=p.sec;});
   if(el>=0){const a=Math.min(el,total)/total*360;const [x1,y1]=pt(a,RI);const [x2,y2]=pt(a,R+8);
     out+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--fg)" stroke-width="3" stroke-linecap="round"/>`;}
@@ -345,7 +383,8 @@ function drawPie(svg,phases,opt={}){RI=opt.ring?124:26;
 const curPhases=()=>S.mode==='single'?[{id:'s',name:S.single.name||'Timer',sec:S.single.sec,color:S.single.color||COLORS[0]}]:S.phases;
 function render(){
   $('title').value=S.title||'';
-  $('mSingle').setAttribute('aria-pressed',S.mode==='single');$('mPlan').setAttribute('aria-pressed',S.mode==='plan');
+  $('mSingle').setAttribute('aria-pressed',S.mode==='single');$('mPlan').setAttribute('aria-pressed',S.mode==='plan');$('mClock').setAttribute('aria-pressed',S.mode==='clock');
+  $('pieBox').style.display=S.mode==='clock'?'none':'';$('clockPrev').style.display=S.mode==='clock'?'flex':'none';
   $('planBox').style.display=S.mode==='plan'?'flex':'none';$('singleBox').style.display=S.mode==='single'?'flex':'none';
   $('autoRow').style.display=S.mode==='plan'?'flex':'none';
   $('dragHint').style.display=S.mode==='plan'&&S.phases.length>1?'block':'none';
@@ -353,11 +392,12 @@ function render(){
   $('sndSel').value=S.sound?S.snd:'off';
   renderTpls();renderPhases();renderSingle();drawEdit();
   const tot=curPhases().reduce((a,p)=>a+p.sec,0);
-  $('start').textContent=`▶ Starten · ${fmtShort(tot)}`;save();fitAll();
+  startLabel();save();fitAll();
 }
 function drawEdit(){drawPie($('pieEdit'),curPhases(),{handles:S.mode==='plan'});
   const tot=S.phases.reduce((a,p)=>a+p.sec,0);$('total').textContent=fmtShort(tot);$('count').textContent=`${S.phases.length} Phase${S.phases.length===1?'':'n'}`;
-  $('start').textContent=`▶ Starten · ${fmtShort(curPhases().reduce((a,p)=>a+p.sec,0))}`;}
+  startLabel();}
+function startLabel(){$('start').textContent=S.mode==='clock'?'▶ Uhr anzeigen':`▶ Starten · ${fmtShort(curPhases().reduce((a,p)=>a+p.sec,0))}`;}
 function tplCard(t,mine,idx){const tot=t.phases.reduce((a,p)=>a+p.sec,0);
   return `<button class="tpl${mine?' mine':''}" data-k="${mine?'m':'b'}${idx}"><b>${esc(t.name)}</b><span>${t.phases.length} Phasen · ${fmtShort(tot)}</span><span class="bar">${t.phases.map(p=>`<i style="flex:${p.sec};background:${p.color}"></i>`).join('')}</span>${mine?`<span class="del" data-del="${idx}" title="Vorlage löschen" role="button">×</span>`:''}</button>`;}
 function renderTpls(){$('tpls').innerHTML=BUILTIN.map((t,i)=>tplCard(t,false,i)).join('')+T.map((t,i)=>tplCard(t,true,i)).join('');}
@@ -376,7 +416,7 @@ function renderSingle(){
 $('title').addEventListener('input',e=>{oneLine(e.target);S.title=e.target.value;fitTA(e.target);save();});
 $('title').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();}});
 window.addEventListener('resize',fitAll);
-$('mSingle').onclick=()=>{S.mode='single';render()};$('mPlan').onclick=()=>{S.mode='plan';render()};
+$('mClock').onclick=()=>{S.mode='clock';render()};$('mSingle').onclick=()=>{S.mode='single';render()};$('mPlan').onclick=()=>{S.mode='plan';render()};
 $('autoOn').onclick=()=>{S.auto=true;render()};$('autoOff').onclick=()=>{S.auto=false;render()};
 function fillSnd(){$('sndSel').innerHTML='<option value="off">Kein Ton</option>'+Object.entries(SOUNDS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');}
 $('sndSel').onchange=e=>{const v=e.target.value;if(v==='off')S.sound=false;else{S.sound=true;S.snd=v;beep(1,true);}save();};
@@ -468,9 +508,10 @@ function beep(n=1,force){if(!S.sound&&!force)return;const snd=SOUNDS[S.snd]||SOU
 $('sndTest').onclick=()=>beep(1,true);
 
 /* Laufen */
-let R_=null,raf=0,wake=null;
+let R_=null,raf=0,wake=null,CLK=false;
 const now=()=>performance.now();
-function startRun(){const P=curPhases().map(p=>({...p}));if(!P.length)return;
+function startRun(){if(S.mode==='clock'){CLK=true;document.body.classList.add('running','clockmode');showNow();reqWake();return;}
+  const P=curPhases().map(p=>({...p}));if(!P.length)return;
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();}catch(e){}
   R_={P,idx:0,base:0,t0:now(),paused:false,waiting:false,finished:false,single:S.mode==='single',auto:S.mode==='single'?false:S.auto};
   document.body.classList.add('running');reqWake();tick();}
@@ -499,7 +540,7 @@ function drawRun(){const P=R_.P,p=P[R_.idx];const el=phaseElapsed();
   if(R_.waiting)$('overT').textContent=fmt(el-p.sec);
   const sig=[R_.idx,R_.finished,R_.paused,R_.waiting,P.map(x=>x.sec).join()].join('|');
   if(sig!==lastSig){lastSig=sig;
-    $('rName').style.setProperty('--c',p.color);$('rName').innerHTML=R_.finished?'':`<i></i>${esc(p.name)}`;
+    $('rName').style.setProperty('--c',p.color);if(!editing)$('rName').innerHTML=R_.finished?'':`<i></i><span class="nm" title="Zum Umbenennen klicken">${esc(p.name)}</span>`;
     const nx=P[R_.idx+1];$('rNext').innerHTML=R_.finished?'':nx?`Danach: <b>${esc(nx.name)}</b> · ${fmtShort(nx.sec)}`:'Letzte Phase';
     $('rList').innerHTML=R_.single?'':P.map((x,k)=>`<div class="rl ${k<R_.idx||R_.finished?'done':k===R_.idx?'cur':''}" style="--c:${x.color}"><i></i><b>${esc(x.name)}</b><span class="num">${fmtShort(x.sec)}</span></div>`).join('');
     $('cPause').innerHTML=R_.paused?'▶ <span class="t">Weiter</span>':'❚❚ <span class="t">Pause</span>';
@@ -507,6 +548,17 @@ function drawRun(){const P=R_.P,p=P[R_.idx];const el=phaseElapsed();
   }
   document.title=R_.finished?'Fertig – Stundentimer':`${fmt(Math.max(0,Math.ceil(rem)))} · ${p.name}`;}
 function togglePause(){if(!R_||R_.finished)return;if(R_.paused){R_.t0=now();R_.paused=false;}else{R_.base=phaseElapsed();R_.paused=true;}tick();}
+let editing=false;
+$('rName').addEventListener('click',e=>{
+  const nm=e.target.closest('.nm');if(!R_||R_.finished||editing||!nm)return;
+  editing=true;const k=R_.idx,p=R_.P[k],sg=R_.single;
+  const inp=document.createElement('input');inp.value=p.name;inp.maxLength=60;inp.setAttribute('aria-label','Name der Phase');
+  nm.replaceWith(inp);inp.focus();inp.select();
+  let done=false;
+  const end=ok=>{if(done)return;done=true;const v=inp.value.trim();if(ok&&v){p.name=v;if(sg)S.single.name=v;else if(S.phases[k])S.phases[k].name=v;save();}editing=false;lastSig='';if(R_)tick();};
+  inp.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter')end(true);else if(ev.key==='Escape')end(false);});
+  inp.addEventListener('blur',()=>end(true));
+});
 $('cPause').onclick=togglePause;
 $('cSkip').onclick=()=>{if(!R_||R_.finished)return;const wasPaused=R_.paused;advance();R_.paused=wasPaused&&!R_.finished;tick();};
 $('goNext').onclick=()=>{if(!R_)return;advance();R_.paused=false;tick();};
@@ -518,9 +570,9 @@ $('cRestart').onclick=()=>{if(!R_)return;if(R_.finished){R_.finished=false;R_.id
 $('cFull').onclick=toggleFull;
 function toggleFull(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}catch(e){}}
 $('cEdit').onclick=()=>{if(R_&&!R_.finished&&!confirm('Timer beenden und zurück zur Bearbeitung?'))return;stopRun();};
-function stopRun(){cancelAnimationFrame(raf);R_=null;lastSig='';document.body.classList.remove('running');document.title='Stundentimer';try{wake&&wake.release();}catch(e){}wake=null;render();}
+function stopRun(){cancelAnimationFrame(raf);R_=null;CLK=false;lastSig='';document.body.classList.remove('running','clockmode');document.title='Stundentimer';try{wake&&wake.release();}catch(e){}wake=null;render();}
 async function reqWake(){try{wake=await navigator.wakeLock.request('screen');}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(R_&&document.visibilityState==='visible')reqWake();});
+document.addEventListener('visibilitychange',()=>{if((R_||CLK)&&document.visibilityState==='visible')reqWake();});
 $('start').onclick=startRun;
 document.addEventListener('keydown',e=>{if(!R_||e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
   if(e.code==='Space'){e.preventDefault();R_.waiting?$('goNext').click():togglePause();}
@@ -534,6 +586,16 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$(
 $('install').onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice;instEv=null;$('install').hidden=true;};
 window.addEventListener('appinstalled',()=>{$('install').hidden=true;});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* Datum und Uhrzeit im Kopf */
+function showNow(){const d=new Date();
+  const D=d.toLocaleDateString('de-DE',{weekday:'short'}).replace('.','')+', '+d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}),t=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+  if($('nowD').textContent!==D)$('nowD').textContent=D;if($('nowT').textContent!==t)$('nowT').textContent=t;
+  const L=d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  for(const [a,b] of [['ckT',t],['ckD',L],['pvT',t],['pvD',L]]){const e=$(a);if(e&&e.textContent!==b)e.textContent=b;}}
+$('ckFull').onclick=toggleFull;$('ckEdit').onclick=stopRun;
+document.addEventListener('keydown',e=>{if(CLK&&(e.key==='f'||e.key==='F'))toggleFull();});
+showNow();setInterval(showNow,1000);
 fillSnd();render();
 })();
 </script>
